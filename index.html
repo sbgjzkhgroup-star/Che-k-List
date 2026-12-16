@@ -2,623 +2,239 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Регламенты</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Чек-листы смены</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
 <style>
-:root{
-  --bg:#f4f1ec; --bg2:#fbf9f6; --card:#ffffff; --text:#1d1b18; --muted:#8b857c; --line:#ece7df;
-  --accent:#ff7a2f; --accent2:#ffb347; --ok:#19b36b; --warn:#ef5b4a; --shadow:0 6px 24px rgba(60,40,10,.08);
-}
-[data-theme=dark]{
-  --bg:#12110f; --bg2:#1a1815; --card:#1f1d1a; --text:#f3efe8; --muted:#8f897f; --line:#2c2924;
-  --accent:#ff8a45; --accent2:#ffb347; --ok:#2bd17f; --warn:#ff6b5a; --shadow:0 6px 24px rgba(0,0,0,.35);
-}
+:root{--bg:#F6F1EA;--card:#fff;--ink:#2A211B;--mute:#8A7D70;--line:#EADFD2;--acc:#C8742B;--accsoft:#F8E6D3;--ok:#2F9E6B;--oksoft:#DDF3E8;--bad:#D2503F;--badsoft:#FBE3DF;--sh:0 6px 20px rgba(60,35,10,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16110D;--card:#221B15;--ink:#F3EBE1;--mute:#A09283;--line:#3A2F26;--acc:#E39452;--accsoft:#3B2A1B;--ok:#4CC38A;--oksoft:#16301F;--bad:#F07B6A;--badsoft:#3A1F1B;--sh:none}}
+:root[data-theme="dark"]{--bg:#16110D;--card:#221B15;--ink:#F3EBE1;--mute:#A09283;--line:#3A2F26;--acc:#E39452;--accsoft:#3B2A1B;--ok:#4CC38A;--oksoft:#16301F;--bad:#F07B6A;--badsoft:#3A1F1B;--sh:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;-webkit-font-smoothing:antialiased}
-body{min-height:100vh;background:radial-gradient(900px 400px at 100% -10%,rgba(255,122,47,.16),transparent 60%),var(--bg)}
-#app{max-width:520px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
-h1{font-size:26px;margin:0;letter-spacing:-.5px}
-.sub{color:var(--muted);font-size:14px;margin-top:4px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;margin:6px 2px 18px}
-.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;box-shadow:var(--shadow)}
-.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--accent);background:rgba(255,122,47,.12);padding:3px 8px;border-radius:20px;margin-top:6px}
-
-.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:16px;margin-bottom:14px;border:1px solid var(--line)}
-.shift{display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .12s}
-.shift:active{transform:scale(.98)}
-.shift .ico{font-size:26px}
-.shift .info{flex:1;min-width:0}
-.shift .t{font-weight:700;font-size:17px}
-.shift .s{color:var(--muted);font-size:13px;margin-top:3px;line-height:1.35}
-.ringwrap{position:relative;width:64px;height:64px;flex:none}
-.ringwrap .pc{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:15px}
-.ring-bg{fill:none;stroke:var(--line)}
-.ring-fg{fill:none;stroke-linecap:round;transition:stroke-dashoffset .5s ease,stroke .3s}
-
-.datenav{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;margin-bottom:14px;box-shadow:var(--shadow)}
-.datenav button{border:0;background:var(--bg2);color:var(--text);width:40px;height:40px;border-radius:12px;font-size:20px;cursor:pointer}
-.datenav button:disabled{opacity:.3}
-.datenav .d{font-weight:700;text-align:center;font-size:15px}
-.datenav .d small{display:block;color:var(--muted);font-weight:500;font-size:12px}
-
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:22px 4px 10px}
-.hist{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
-.hist .d{flex:1;font-weight:600;font-size:14px}
-.pill{font-size:12px;font-weight:700;padding:5px 9px;border-radius:20px;background:var(--bg2);white-space:nowrap}
-
-.head{position:sticky;top:0;z-index:5;margin:-18px -16px 14px;padding:14px 16px 12px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.head .row{display:flex;align-items:center;gap:10px}
-.back{border:0;background:var(--card);color:var(--text);width:38px;height:38px;border-radius:12px;font-size:18px;cursor:pointer;box-shadow:var(--shadow)}
-.head .tt{flex:1;min-width:0}
-.head .tt b{font-size:17px;display:block}
-.head .tt span{font-size:12.5px;color:var(--muted)}
-.head .big{font-size:24px;font-weight:800}
-.bar{height:9px;border-radius:9px;background:var(--line);margin-top:12px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:9px;transition:width .45s ease,background .3s}
-
-.sec{margin-bottom:14px;padding:6px 0 4px;overflow:hidden}
-.sec .sh{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;font-weight:700}
-.sec .sh span.c{font-size:12px;color:var(--muted);font-weight:600}
-.item{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;user-select:none}
-.item+.item{border-top:1px solid var(--line)}
-.item.ro{cursor:default}
-.chk{width:26px;height:26px;border-radius:9px;border:2px solid var(--line);flex:none;display:grid;place-items:center;transition:all .18s;background:var(--bg2)}
-.chk svg{opacity:0;transform:scale(.4);transition:all .18s}
-.item.done .chk{background:var(--ok);border-color:var(--ok)}
-.item.done .chk svg{opacity:1;transform:scale(1)}
-.item .lb{flex:1;font-size:15.5px;line-height:1.3}
-.item.done .lb{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(139,133,124,.5)}
-.item .who{font-size:11.5px;color:var(--muted);text-align:right;line-height:1.3;flex:none}
-.item.miss .chk{border-color:var(--warn);border-style:dashed}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:0 4px 12px}
-
-.demo{margin-top:26px;text-align:center;font-size:12px;color:var(--muted)}
-.demo .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 12px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-
-.hist{flex-wrap:wrap}
-.hist .d{min-width:130px}
-.sum{font-weight:800;font-size:15px;white-space:nowrap}
-.form{display:flex;flex-direction:column;gap:10px}
-.form input{width:100%;border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:14px;padding:14px;font-size:16px;font-family:inherit;outline:none}
-.form input:focus{border-color:var(--accent)}
-.btn{border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2));cursor:pointer;font-family:inherit}
-.btn:active{transform:scale(.98)}
-.exp{display:flex;align-items:center;gap:12px;padding:12px 16px}
-.exp+.exp{border-top:1px solid var(--line)}
-.exp .lb{flex:1;font-size:15.5px;line-height:1.3;min-width:0;word-break:break-word}
-.exp .lb small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
-.exp .am{font-weight:700;white-space:nowrap}
-.exp .x{border:0;background:var(--bg2);color:var(--muted);width:30px;height:30px;border-radius:10px;font-size:15px;cursor:pointer;flex:none}
-.banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;cursor:pointer;font-size:14.5px;margin-bottom:14px}
-.row2{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;cursor:pointer}
-.row2 small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
-.sw{width:46px;height:28px;border-radius:20px;background:var(--line);position:relative;transition:.2s;flex:none}
-.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.sw.on{background:var(--ok)}
-.sw.on i{left:21px}
-.sched-hero{text-align:center;padding:22px 16px}
-.sched-hero .lbl{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.8px;font-weight:600}
-.sched-hero .dt{font-size:28px;font-weight:800;margin:8px 0 2px;letter-spacing:-.5px}
-.sched-hero .dw{color:var(--muted);font-size:15px;margin-bottom:10px}
-.sched-hero .in{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:rgba(255,122,47,.12);padding:5px 12px;border-radius:20px}
-.sched-hero .next{margin-top:14px;font-size:13.5px;color:var(--muted)}
-.day{display:flex;align-items:center;gap:12px;padding:12px 14px}
-.day+.day{border-top:1px solid var(--line)}
-.day .dn{width:42px;flex:none;text-align:center;line-height:1.15}
-.day .dn b{display:block;font-size:11.5px;color:var(--muted);text-transform:uppercase}
-.day .dn span{font-size:20px;font-weight:800}
-.day.today .dn span{color:var(--accent)}
-.day .mid{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
-.day .cnt{font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;text-align:right;min-width:42px}
-.day .cnt em{display:block;font-style:normal;font-weight:600;font-size:10.5px}
-.day .cnt.bad{color:var(--warn)}
-.nm{font-size:13px;font-weight:600;padding:6px 11px;border-radius:20px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font-family:inherit}
-.nm.off{background:var(--accent);border-color:var(--accent);color:#fff}
-.nm.me{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--accent)}
-button.nm{cursor:pointer}
-.free{color:var(--muted);font-size:13px;padding:6px 0}
-.stf{display:flex;align-items:center;gap:10px;padding:12px 16px;flex-wrap:wrap}
-.stf+.stf{border-top:1px solid var(--line)}
-.stf .nmx{flex:1;min-width:110px;font-weight:700}
-.stf .nmx small{display:block;color:var(--muted);font-weight:500;font-size:11.5px;margin-top:2px}
-.opt{font-size:12px;font-weight:600;padding:7px 10px;border-radius:20px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);cursor:pointer;font-family:inherit}
-.opt.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.form select{width:100%;border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:14px;padding:14px;font-size:16px;font-family:inherit;outline:none}
-.muted{color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);opacity:0;background:var(--text);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;transition:all .3s;z-index:20;pointer-events:none}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.conf{position:fixed;left:0;top:0;pointer-events:none;font-size:22px;z-index:30;animation:fall 1.6s ease-in forwards}
-@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(540deg);opacity:.2}}
-.fade{animation:fade .25s ease}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.empty{text-align:center;color:var(--muted);padding:40px 0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px}
+#app{max-width:520px;margin:0 auto;padding:18px 16px 110px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left;width:100%;padding:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
+.h1{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.date{color:var(--mute);font-size:13px;margin-top:4px;text-transform:capitalize}
+.chip{width:auto;display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}.dot.live{background:var(--ok)}.dot.err{background:var(--bad)}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);border:1px solid var(--line);padding:16px;margin-bottom:14px}
+.kind{display:flex;align-items:center;gap:14px;transition:transform .15s}.kind:active{transform:scale(.98)}
+.kind .t{flex:1}.kind .name{font-weight:800;font-size:17px}.kind .meta{color:var(--mute);font-size:13px;margin-top:3px}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;margin-top:8px;background:var(--accsoft);color:var(--acc)}
+.badge.ok{background:var(--oksoft);color:var(--ok)}.badge.no{background:var(--line);color:var(--mute)}
+.rt{font-weight:800;fill:var(--ink)}
+.back{width:auto;color:var(--acc);font-weight:700;margin-bottom:12px;display:inline-block}
+.hero{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(135deg,var(--accsoft),var(--card));}
+.hero.done{background:linear-gradient(135deg,var(--oksoft),var(--card))}
+.eyebrow{font-weight:800;font-size:18px}.who{margin-top:6px}.sub{color:var(--mute);font-size:13px;margin-top:3px}
+.sec{margin-top:20px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.pill{background:var(--line);border-radius:99px;padding:2px 9px;font-size:12px;letter-spacing:0}.pill.ok{background:var(--oksoft);color:var(--ok)}
+.list{padding:4px 14px}
+.item{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line);min-height:54px}
+.item:last-child{border-bottom:0}
+.box{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-weight:800;transition:all .15s}
+.item.on .box{background:var(--ok);border-color:var(--ok);transform:scale(1.05)}
+.item.on .tx{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--line)}
+.item.miss .box{background:var(--badsoft);border-color:var(--badsoft);color:var(--bad)}
+.item .tx{flex:1;font-weight:600;line-height:1.3}.item small{display:block;color:var(--mute);font-weight:500;font-size:12px;margin-top:2px;text-decoration:none}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.tabs button{max-width:200px;text-align:center;padding:12px;border-radius:16px;font-weight:800;color:var(--mute)}
+.tabs button.on{background:var(--accsoft);color:var(--acc)}
+.row{display:flex;align-items:center;gap:12px}.row .t{flex:1}.row b{font-weight:800}
+.mini{color:var(--mute);font-size:13px;margin-top:2px}
+.modal{position:fixed;inset:0;background:rgba(20,10,0,.55);display:grid;place-items:center;padding:20px;z-index:20}
+.modal .card{width:100%;max-width:380px;margin:0}
+input{width:100%;font:inherit;font-size:17px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:12px 0}
+input:focus{outline:0;border-color:var(--acc)}
+.btn{background:var(--acc);color:#fff;text-align:center;font-weight:800;padding:14px;border-radius:14px}
+.note{color:var(--mute);font-size:12.5px;text-align:center;margin-top:16px;line-height:1.5}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.dayrow{padding:12px 14px;margin-bottom:8px;width:100%}.dayrow.peak{border-left:4px solid var(--acc)}
+.dd{width:54px;flex:none;display:flex;flex-direction:column}.dd b{font-size:15px}.dd span{font-size:12px;color:var(--mute)}
+.nm{display:inline-block;background:var(--accsoft);color:var(--acc);border-radius:99px;padding:3px 10px;font-weight:700;font-size:13px;margin:2px 4px 2px 0}.nm.me{background:var(--ok);color:#fff}
+.pill.bad{background:var(--badsoft);color:var(--bad)}.pill.btn2{width:auto}
+.chipx{width:auto;display:inline-block;border:2px solid var(--line);border-radius:99px;padding:9px 14px;font-weight:700;margin:0 8px 8px 0}.chipx.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar2{display:flex;gap:8px;margin-bottom:14px}.bar2 button{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;font-weight:700;font-size:13px}
+.ghost{text-align:center;color:var(--mute);font-weight:700;padding:12px}
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <div id="app"></div>
-<div id="toast" class="toast"></div>
+<div id="tabs"></div>
+<div id="modal"></div>
 <script>
-const CL_DEFAULT = {"open":{"title":"Открытие заведения","icon":"🌅","sections":[{"title":"Включить","icon":"🔌","items":["Свет","Моноблок","Телевизор","Бойлер для кипятка","Кондиционер","Тепловая витрина","Меню","Музыка"]},{"title":"Уборка","icon":"🧽","items":["Барной зоны","Кассовой зоны","Контроль уборки зала (полы, стекла, зеркало)"]},{"title":"Заготовки","icon":"🍹","items":["Мохито","Чаи","Айсти","Кикаман соусницы"]},{"title":"Проверка и пополнение","icon":"📦","items":["Напитков","Расходников","Сиропов","Салфеток","Палочек","Контейнеров","Трубочек","Чистоты приборов","Чистоты подносов","Чистоты стаканов"]},{"title":"Отметить","icon":"📝","items":["Людей на смене","Переработки сотрудникам"]}]},"close":{"title":"Закрытие заведения","icon":"🌙","sections":[{"title":"Касса","icon":"💰","items":["Подсчет кассы","Выравнивание кассы (Пейми, Клик, Узум, Узкард, Хумо)","43 и 48 отчет","Закрытие кассовой смены","Проверка расходов","Подсчет денег","Отправка данных в ТГ (снятия)","Терминалы на зарядку","Рабочий телефон на зарядку"]},{"title":"Заготовки","icon":"🍋","items":["Лимоны","Мята"]},{"title":"Проверка","icon":"🔍","items":["Лимоны","Мята","Каркаде","Апельсины","Напитки","Салфетки","Палочки","Контейнеры","Трубочки"]},{"title":"Заказ","icon":"🧾","items":["Заказ заканчивающейся продукции","Контроль заказа"]},{"title":"Заполнение","icon":"🧊","items":["Холодильников","Расходников","Бойлера"]},{"title":"Уборка","icon":"🧽","items":["Барной зоны","Кассовой зоны","Раздачи","Контроль уборки зала"]},{"title":"Выключить","icon":"🔌","items":["Меню","Телевизоры","Бойлер","Тепловую витрину","Кондиционер","Свет"]}]}};
-let CL = CL_DEFAULT;
-const tg = window.Telegram && window.Telegram.WebApp;
-const inTg = !!(tg && tg.initData);
-if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
-document.documentElement.setAttribute('data-theme',
-  (tg && tg.colorScheme) ? tg.colorScheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+var CL={
+open:{title:"Открытие заведения",short:"Открытие",emoji:"☀️",sections:[
+["Включить",["Свет","Моноблок","Телевизор","Бойлер для кипятка","Кондиционер","Тепловая витрина","Меню","Музыка"]],
+["Уборка",["Барной зоны","Кассовой зоны"]],
+["Заготовки",["Мохито","Чаи","Айсти","Кикаман соусницы","Мята"]],
+["Проба",["Тарелка продуктов","Айс ти"]],
+["Проверка и пополнение",["Напитков","Сиропов","Салфеток","Палочек","Контейнеров","Трубочек"]],
+["Раннер",["Столы","Стулья","Зеркало","Двери и стекла","Подносы (натереть)","Приборы (натереть)","Чайники (натереть)","Контроль уборки зала","Контроль уборки посуды (подносы, приборы, чайники, стаканы)"]],
+["Отметить",["Людей на смене","Переработки сотрудникам"]]]},
+close:{title:"Закрытие заведения",short:"Закрытие",emoji:"🌙",sections:[
+["Касса",["Подсчёт кассы","Выравнивание кассы (Пейми, Клик, Узум, Узкард, Хумо)","43 и 48 отчёт","Закрытие кассовой смены","Проверка расходов","Подсчёт денег","Отправка данных в ТГ (снятия)","Терминалы на зарядку","Рабочий телефон на зарядку"]],
+["Заготовки",["Лимоны"]],
+["Проверка",["Лимоны","Мята","Каркаде","Апельсины","Напитки","Салфетки","Палочки","Контейнеры","Трубочки","Стаканы разлив"]],
+["Заказ",["Заказ заканчивающейся продукции","Контроль заказа"]],
+["Заполнение",["Холодильников","Расходников","Бойлера"]],
+["Уборка",["Барной зоны","Кассовой зоны","Раздачи","Контроль уборки зала"]],
+["Выключить",["Меню","Телевизоры","Бойлер","Тепловую витрину","Кондиционер","Пост микс","Свет"]],
+["Решить",["Кто выходит на смену","Кто открывает смену"]]]}};
+var FLAT={};
+for(var k in CL){FLAT[k]=[];CL[k].sections.forEach(function(s,si){s[1].forEach(function(t){FLAT[k].push([si,t])})})}
 
-const TZ = 'Asia/Tashkent', CUTOFF = 5;
-const dayOf = ts => new Date(ts - CUTOFF * 3600e3).toLocaleDateString('en-CA', { timeZone: TZ });
-const shiftDate = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const hm = ts => new Date(ts).toLocaleTimeString('ru-RU', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
-const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
-const DAYS = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
-const fmtDate = s => { const d = new Date(s + 'T00:00:00Z'); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
-const dow = s => DAYS[new Date(s + 'T00:00:00Z').getUTCDay()];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const total = t => CL[t].sections.reduce((a, s) => a + s.items.length, 0);
-const doneCount = sh => sh ? Object.keys(sh.items).length : 0;
-const pctOf = (sh, t) => Math.round(doneCount(sh) / total(t) * 100);
-const col = p => p === 100 ? 'var(--ok)' : p >= 50 ? 'var(--accent)' : p > 0 ? 'var(--warn)' : 'var(--muted)';
+var db=null,me={id:null,name:"",owner:false},runs={},view="home",tab="shift",curKind=null,repId=null,conn="connecting",ready=false,wq=Promise.resolve(),sched={staff:[],off:{}};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+// Ташкент = UTC+5; смена считается до 05:00 утра, поэтому дата смены = UTC-дата
+function today(){return new Date().toISOString().slice(0,10)}
+function rid(k,d){return d+"_"+k}
+function fmtT(iso){try{return new Date(iso).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tashkent"})}catch(e){return""}}
+function fmtD(d,long){return new Date(d+"T12:00:00Z").toLocaleDateString("ru-RU",long?{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}:{day:"numeric",month:"short",timeZone:"UTC"})}
+function cnt(run){var d=0;if(run&&run.checks)for(var i in run.checks)if(run.checks[i]&&run.checks[i].on)d++;return d}
+function pctOf(run,k){return Math.round(cnt(run)*100/FLAT[k].length)}
+function ring(p,s,w){var r=(s-w)/2,c=2*Math.PI*r,m=s/2;
+return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 '+s+' '+s+'" style="flex:none"><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="'+w+'"/><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="'+(p==100?"var(--ok)":"var(--acc)")+'" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+(c*p/100)+" "+c+'" transform="rotate(-90 '+m+" "+m+')" style="transition:stroke-dasharray .4s"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" class="rt" style="font-size:'+Math.round(s*.27)+'px">'+p+'%</text></svg>'}
 
-/* ---------- API: Telegram (сервер) или демо (localStorage) ---------- */
-const DEMO_USERS = [
-  { id: '1', name: 'Дамир', role: 'employee' },
-  { id: '2', name: 'Азиз', role: 'employee' },
-  { id: '99', name: 'Владелец', role: 'owner' }
-];
-const realApi = {
-  async state(date) {
-    const r = await fetch('/api/state?date=' + date, { headers: { 'X-Init-Data': tg.initData } });
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
-  },
-  async toggle(type, itemId, checked) {
-    const r = await fetch('/api/toggle', { method: 'POST', headers: { 'X-Init-Data': tg.initData, 'Content-Type': 'application/json' }, body: JSON.stringify({ type, itemId, checked }) });
-    if (!r.ok) throw new Error(r.status);
-  },
-  async post(url, body) {
-    const r = await fetch(url, { method: 'POST', headers: { 'X-Init-Data': tg.initData, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
-    if (!r.ok) throw new Error(r.status);
-    return r.json();
-  },
-  expenseAdd(title, amount) { return this.post('/api/expense', { title, amount }); },
-  expenseDel(id) { return this.post('/api/expense/delete', { id }); },
-  remind(on) { return this.post('/api/remind', { on }); },
-  testNotify() { return this.post('/api/test-notify'); },
-  sched(path, body) { return this.post('/api/sched/' + path, body); }
-};
-const demoApi = (() => {
-  const K = 'demo_db_v2';
-  const load = () => { try { return JSON.parse(localStorage.getItem(K)) || seed(); } catch (e) { return seed(); } };
-  const save = db => { try { localStorage.setItem(K, JSON.stringify(db)); } catch (e) {} };
-  const ids = t => CL[t].sections.flatMap((s, si) => s.items.map((_, ii) => `${t}.${si}.${ii}`));
-  function seed() {
-    const db = { shifts: {}, expenses: {} };
-    const y = shiftDate(dayOf(Date.now()), -1);
-    const mk = (type, by, n, h0) => {
-      const items = {}; ids(type).slice(0, n).forEach((id, i) => items[id] = { by, at: new Date(`${y}T${String(h0).padStart(2,'0')}:00:00+05:00`).getTime() + i * 150000 });
-      db.shifts[`${y}|${type}`] = { date: y, type, startedBy: by, startedAt: Object.values(items)[0].at, items };
-    };
-    mk('open', DEMO_USERS[1], total('open'), 9);
-    mk('close', DEMO_USERS[0], Math.round(total('close') * .7), 22);
-    db.expenses[y] = [
-      { id: 'a1', title: 'Хлеб', amount: 18000, by: DEMO_USERS[1], at: new Date(`${y}T11:20:00+05:00`).getTime() },
-      { id: 'a2', title: 'Такси курьеру', amount: 35000, by: DEMO_USERS[0], at: new Date(`${y}T19:05:00+05:00`).getTime() }
-    ];
-    save(db); return db;
-  }
-  const me = () => DEMO_USERS.find(u => u.id === (localStorage.getItem('demo_user') || '1')) || DEMO_USERS[0];
-  const sumExp = (db, d) => ((db.expenses || {})[d] || []).reduce((a, e) => a + e.amount, 0);
-  const remindOn = u => localStorage.getItem('demo_remind_' + u.id) !== '0';
-  return {
-    async state(date) {
-      const db = load(), u = me(), today = dayOf(Date.now());
-      if (u.role !== 'owner' || !date) date = today;
-      const out = { me: { ...u, remind: remindOn(u) }, today, date, shifts: { open: db.shifts[`${date}|open`] || null, close: db.shifts[`${date}|close`] || null },
-        expenses: (db.expenses || {})[date] || [], expTotal: sumExp(db, date),
-        schedule: { staff: [], offs: {}, days: [4, 5, 6], myId: null, users: [] } };
-      if (u.role === 'owner') out.history = Array.from({ length: 7 }, (_, i) => {
-        const d = shiftDate(today, -i), o = db.shifts[`${d}|open`], c = db.shifts[`${d}|close`];
-        return { date: d, exp: sumExp(db, d), open: pctOf(o, 'open'), close: pctOf(c, 'close'), openBy: o && o.startedBy ? o.startedBy.name : null, closeBy: c && c.startedBy ? c.startedBy.name : null };
-      });
-      return out;
-    },
-    async toggle(type, itemId, checked) {
-      const db = load(), u = me(), date = dayOf(Date.now()), key = `${date}|${type}`;
-      const sh = db.shifts[key] || (db.shifts[key] = { date, type, startedBy: null, startedAt: null, items: {} });
-      if (checked) {
-        if (!sh.items[itemId]) sh.items[itemId] = { by: { id: u.id, name: u.name }, at: Date.now() };
-        if (!sh.startedBy) { sh.startedBy = { id: u.id, name: u.name }; sh.startedAt = Date.now(); }
-      } else if (sh.items[itemId] && sh.items[itemId].by.id === u.id) delete sh.items[itemId];
-      save(db);
-    },
-    async expenseAdd(title, amount) {
-      const db = load(), u = me(), date = dayOf(Date.now());
-      db.expenses = db.expenses || {};
-      (db.expenses[date] = db.expenses[date] || []).push({ id: String(Date.now()), title, amount, by: { id: u.id, name: u.name }, at: Date.now() });
-      save(db);
-    },
-    async expenseDel(id) {
-      const db = load(), date = dayOf(Date.now());
-      db.expenses[date] = (db.expenses[date] || []).filter(e => e.id !== id);
-      save(db);
-    },
-    async remind(on) { localStorage.setItem('demo_remind_' + me().id, on ? '1' : '0'); },
-    async testNotify() { return { ok: false, error: 'demo' }; }
-  };
-})();
-const api = inTg ? realApi : demoApi;
+function statusBadge(run,k){var p=pctOf(run,k);if(!run)return'<span class="badge no">Не начато</span>';
+return p==100?'<span class="badge ok">Выполнено ✓</span>':'<span class="badge">В процессе · '+esc(run.startedBy)+'</span>'}
 
-/* ---------- Состояние и отрисовка ---------- */
-const S = { view: 'home', type: null, date: null, data: null, busy: 0 };
-const $app = document.getElementById('app');
-let lastSig = '';
+function homeView(){
+var h='<div class="top"><div><div class="h1">Чек-листы смены</div><div class="date">'+fmtD(today(),true)+'</div></div>'+chipHtml()+'</div>';
+["open","close"].forEach(function(k){var run=runs[rid(k,today())],p=pctOf(run,k);
+h+='<button class="card kind" data-act="go" data-k="'+k+'">'+ring(p,72,8)+'<div class="t"><div class="name">'+CL[k].emoji+" "+CL[k].title+'</div><div class="meta">'+cnt(run)+" из "+FLAT[k].length+' пунктов</div>'+statusBadge(run,k)+'</div></button>'});
+return h+(conn=="local"?'<div class="note">Демо-режим: отметки не сохраняются и не видны другим. Откройте страницу по ссылке, чтобы работать вместе.</div>':"")}
 
-async function refresh(force) {
-  if (S.busy && !force) return;
-  try {
-    const d = await api.state(S.date || '');
-    if (d.checklists) CL = d.checklists;
-    S.data = d; S.date = d.date;
-    const sig = JSON.stringify(d);
-    if (sig !== lastSig || force) {
-      // не перерисовываем экран, пока человек печатает, иначе введённый текст пропадёт
-      const typing = document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName);
-      if (!force && typing) return;
-      lastSig = sig; render();
-    }
-  } catch (e) {
-    if (!S.data) $app.innerHTML = '<div class="empty">Не удалось загрузить данные.<br>Откройте приложение из Telegram.</div>';
-  }
-}
+function chipHtml(){var c=conn=="live"?"live":conn=="error"?"err":"";
+return '<button class="chip" data-act="rename"><span class="dot '+c+'"></span>'+esc(me.name||"Войти")+'</button>'}
 
-function ring(p, size = 64, stroke = 7) {
-  const r = (size - stroke) / 2, c = 2 * Math.PI * r;
-  return `<div class="ringwrap"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-    <circle class="ring-bg" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${stroke}"/>
-    <circle class="ring-fg" cx="${size/2}" cy="${size/2}" r="${r}" stroke-width="${stroke}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p / 100)}" transform="rotate(-90 ${size/2} ${size/2})" style="stroke:${col(p)}"/>
-  </svg><div class="pc" style="color:${col(p)}">${p}%</div></div>`;
-}
-const lastAt = sh => sh ? Math.max(0, ...Object.values(sh.items).map(i => i.at)) : 0;
-function statusLine(sh, t) {
-  const p = pctOf(sh, t);
-  if (!sh || !sh.startedBy) return 'Ещё не начато';
-  if (p === 100) return `✓ ${esc(sh.startedBy.name)} · завершено в ${hm(lastAt(sh))}`;
-  return `${esc(sh.startedBy.name)} · с ${hm(sh.startedAt)} · ${doneCount(sh)} из ${total(t)}`;
-}
-function shiftCard(t) {
-  const sh = S.data.shifts[t], p = pctOf(sh, t);
-  return `<div class="card shift" data-open="${t}"><div class="ico">${CL[t].icon}</div>
-    <div class="info"><div class="t">${CL[t].title}</div><div class="s">${statusLine(sh, t)}</div></div>${ring(p)}</div>`;
-}
+function checklistView(k,run,ro,backAct){
+var cl=CL[k],ch=(run&&run.checks)||{},p=pctOf(run,k),n=FLAT[k].length,d=cnt(run);
+var h='<button class="back" data-act="'+backAct+'">‹ Назад</button>';
+h+='<div class="card hero'+(p==100?" done":"")+'"><div><div class="eyebrow">'+cl.emoji+" "+cl.title+'</div><div class="who">'+(run?"Начал(а): <b>"+esc(run.startedBy)+"</b> · "+fmtT(run.startedAt):"Ещё не начато")+'</div><div class="sub">'+(p==100?"Всё выполнено ✓":"Выполнено "+d+" из "+n)+(ro&&run?" · "+fmtD(run.date):"")+'</div></div>'+ring(p,88,10)+'</div>';
+cl.sections.forEach(function(s,si){
+var idx=[];FLAT[k].forEach(function(f,i){if(f[0]==si)idx.push(i)});
+var sd=idx.filter(function(i){return ch[i]&&ch[i].on}).length;
+h+='<div class="sec"><span>'+esc(s[0])+'</span><span class="pill'+(sd==idx.length?" ok":"")+'">'+sd+"/"+idx.length+'</span></div><div class="card list">';
+idx.forEach(function(i){var c=ch[i],on=c&&c.on,t=FLAT[k][i][1];
+if(ro){h+='<div class="item '+(on?"on":"miss")+'"><span class="box">'+(on?"✓":"✕")+'</span><span class="tx">'+esc(t)+(on?"<small>"+esc(c.by)+" · "+fmtT(c.at)+"</small>":"<small>Не отмечено</small>")+'</span></div>'}
+else{h+='<button class="item'+(on?" on":"")+'" data-act="tg" data-i="'+i+'"><span class="box">'+(on?"✓":"")+'</span><span class="tx">'+esc(t)+(on?"<small>"+esc(c.by)+" · "+fmtT(c.at)+"</small>":"")+'</span></button>'}});
+h+="</div>"});
+return h}
 
-function render() {
-  if (!S.data) return;
-  if (tg && tg.BackButton) { try { S.view !== 'home' ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
-  $app.innerHTML = S.view === 'list' ? renderList() : S.view === 'exp' ? renderExp() : S.view === 'sched' ? renderSched() : renderHome();
-}
-const money = n => Number(n).toLocaleString('ru-RU').replace(/[  ]/g, ' ') + ' сум';
-/* ---------- График выходных ---------- */
-const DSHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-const dowIdx = s => new Date(s + 'T00:00:00Z').getUTCDay(); // 0 = вс
-const mondayOf = s => shiftDate(s, -((dowIdx(s) + 6) % 7));
-const daysFromNow = (d, today) => Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 864e5);
-const inDays = n => n === 0 ? 'сегодня' : n === 1 ? 'завтра' : 'через ' + n + ' дн.';
-const myOffs = (sc, today) => Object.keys(sc.offs).filter(d => d >= today && sc.offs[d].includes(sc.myId)).sort();
-function schedCard() {
-  const sc = S.data.schedule;
-  if (!sc) return '';
-  const { me, today } = S.data;
-  let sub, right = '';
-  if (me.role === 'owner') {
-    const total = sc.staff.length;
-    sub = total ? `Сегодня на смене ${total - (sc.offs[today] || []).length} из ${total}` : 'Добавьте сотрудников и составьте график';
-  } else if (sc.myId) {
-    const next = myOffs(sc, today)[0];
-    sub = next ? `Ваш выходной: ${fmtDate(next)}, ${DSHORT[dowIdx(next)]}` : 'Выходные пока не назначены';
-    if (next) right = inDays(daysFromNow(next, today));
-  } else sub = 'Вас пока нет в графике';
-  return `<div class="card shift" data-open="sched"><div class="ico">📅</div>
-    <div class="info"><div class="t">График выходных</div><div class="s">${sub}</div></div>${right ? `<div class="sum" style="font-size:13px;color:var(--accent)">${right}</div>` : ''}</div>`;
-}
-function renderSched() {
-  const { me, today, schedule: sc } = S.data, owner = me.role === 'owner';
-  const week = S.week || mondayOf(today), total = sc.staff.length;
-  const byId = Object.fromEntries(sc.staff.map(s => [s.id, s]));
-  const end = shiftDate(week, 6);
-  let h = `<div class="head"><div class="row"><button class="back" data-back="1">←</button>
-    <div class="tt"><b>График выходных</b><span>${total ? total + ' ' + (total === 1 ? 'сотрудник' : total < 5 ? 'сотрудника' : 'сотрудников') + ' в команде' : 'команда не добавлена'}</span></div></div></div><div class="fade">`;
-  if (!owner) {
-    if (sc.myId) {
-      const mine = myOffs(sc, today);
-      if (mine.length) {
-        h += `<div class="card sched-hero"><div class="lbl">Ваш ближайший выходной</div>
-          <div class="dt">${fmtDate(mine[0])}</div><div class="dw">${dow(mine[0])}</div><span class="in">${inDays(daysFromNow(mine[0], today))}</span>
-          ${mine.length > 1 ? `<div class="next">Дальше: ${mine.slice(1, 4).map(d => fmtDate(d) + ' (' + DSHORT[dowIdx(d)] + ')').join(', ')}</div>` : ''}</div>`;
-      } else h += '<div class="card sched-hero"><div class="lbl">Ваш выходной</div><div class="dw" style="margin-top:8px">Пока не назначен — уточните у руководителя</div></div>';
-    } else h += '<div class="card sched-hero"><div class="lbl">График</div><div class="dw" style="margin-top:8px">Вас пока нет в списке. Попросите руководителя добавить вас в график.</div></div>';
-  }
-  const range = `${new Date(week + 'T00:00:00Z').getUTCDate()} – ${new Date(end + 'T00:00:00Z').getUTCDate()} ${MONTHS[new Date(end + 'T00:00:00Z').getUTCMonth()]}`;
-  h += `<div class="datenav"><button data-wk="-1">‹</button><div class="d">${range}<small>${week === mondayOf(today) ? 'эта неделя' : 'неделя'}</small></div><button data-wk="1">›</button></div>`;
-  h += '<div class="card sec" style="padding:4px 0">';
-  for (let i = 0; i < 7; i++) {
-    const d = shiftDate(week, i), offIds = (sc.offs[d] || []).filter(id => byId[id]), peak = !(sc.days || [4, 5, 6]).includes(i);
-    const bad = peak && total > 0 && offIds.length > 0;
-    let chips;
-    if (owner) chips = sc.staff.length ? sc.staff.map(s => `<button class="nm ${offIds.includes(s.id) ? 'off' : ''}" data-st-tog="${d}|${s.id}|${offIds.includes(s.id) ? 0 : 1}">${esc(s.name)}</button>`).join('') : '<span class="free">Сначала добавьте сотрудников ниже</span>';
-    else chips = offIds.length ? offIds.map(id => `<span class="nm off ${id === sc.myId ? 'me' : ''}">${esc(byId[id].name)}</span>`).join('') : '<span class="free">Выходных нет</span>';
-    h += `<div class="day ${d === today ? 'today' : ''}"><div class="dn"><b>${DSHORT[dowIdx(d)]}</b><span>${new Date(d + 'T00:00:00Z').getUTCDate()}</span></div>
-      <div class="mid">${chips}</div>
-      <div class="cnt ${bad ? 'bad' : ''}">${total ? (total - offIds.length) + '/' + total : ''}${peak ? `<em>${bad ? 'пик: нужны все' : 'пик'}</em>` : ''}</div></div>`;
-  }
-  h += '</div>';
-  if (!owner) return h + '<div class="muted" style="font-size:12.5px;margin:0 4px">Оранжевым отмечены выходные. «Пик» — дни, когда на смене нужны все.</div></div>';
-  h += '<div class="muted" style="font-size:12.5px;margin:0 4px 6px">Нажмите на имя, чтобы поставить или убрать выходной. Оранжевое имя — выходной.</div>';
-  h += '<h2>Сотрудники</h2><div class="card sec" style="padding:4px 0">';
-  if (!sc.staff.length) h += '<div class="free" style="padding:12px 16px">Пока никого. Добавьте ниже.</div>';
-  sc.staff.forEach(s => {
-    h += `<div class="stf"><div class="nmx">${esc(s.name)}<small>${s.tg ? '🔗 видит свой график в Telegram' : 'только имя в графике'}</small></div>
-      <button class="opt ${s.biweekly ? 'on' : ''}" data-st-flag="${s.id}|biweekly">Раз в 2 недели</button>
-      <button class="opt ${s.church ? 'on' : ''}" data-st-flag="${s.id}|church">Вс по очереди</button>
-      <button class="x" data-st-del="${s.id}" style="border:0;background:var(--bg2);color:var(--muted);width:30px;height:30px;border-radius:10px;cursor:pointer">✕</button></div>`;
-  });
-  h += '</div>';
-  h += `<div class="card form"><b>Добавить сотрудника</b>
-    <input id="stName" placeholder="Имя сотрудника" maxlength="30" autocomplete="off">
-    <button class="btn" data-st-add="1">Добавить</button>
-    <div class="muted" style="font-size:12.5px">Достаточно вписать имя. Сотруднику не нужно заходить в приложение, выходные вы выставляете сами.</div>
-    ${(sc.users || []).length ? `<details id="stDet" ${S.stOpen ? 'open' : ''} style="font-size:13px"><summary class="muted" style="cursor:pointer">Привязать к Telegram (необязательно)</summary>
-      <select id="stUser" style="margin-top:10px"><option value="">Не привязывать</option>${sc.users.map(u => `<option value="${esc(u.id)}">${esc(u.name)}</option>`).join('')}</select>
-      <div class="muted" style="font-size:12.5px;margin-top:8px">Если человек открывал приложение, его можно выбрать из списка: тогда он увидит свой выходной у себя в телефоне.</div></details>` : ''}</div>`;
-  h += `<div class="card"><b>Составить график автоматически</b>
-    <div class="muted" style="font-size:13px;margin:8px 0 10px;line-height:1.45">В какие дни можно давать выходные при автосоставлении. В остальные дни («пик») работают все. Вручную выходной можно поставить в любой день.</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((n, i) => `<button class="opt ${(sc.days || [4, 5, 6]).includes(i) ? 'on' : ''}" data-st-day="${i}">${n}</button>`).join('')}</div>
-    <div class="muted" style="font-size:13px;margin:0 0 12px;line-height:1.45">Один выходной в неделю, у отмеченных «раз в 2 недели» — один в две недели. Отмеченные «вс по очереди» по очереди берут воскресенье. График составится с этой недели на 8 недель вперёд, ваши ручные правки на эти недели будут заменены.</div>
-    <button class="btn" style="width:100%" data-st-gen="1">Составить на 8 недель</button></div>`;
-  return h + '</div>';
-}
-function expCard() {
-  const n = S.data.expenses.length;
-  return `<div class="card shift" data-open="exp"><div class="ico">💸</div>
-    <div class="info"><div class="t">Расходы за день</div><div class="s">${n ? n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'запись' : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'записи' : 'записей')) + ' · наличные' : 'Пока расходов нет'}</div></div>
-    <div class="sum">${money(S.data.expTotal)}</div></div>`;
-}
-function renderExp() {
-  const { me, today, date, expenses, expTotal } = S.data;
-  const editable = date === today;
-  let h = `<div class="head"><div class="row"><button class="back" data-back="1">←</button>
-    <div class="tt"><b>Расходы за день</b><span>${fmtDate(date)} · наличные</span></div>
-    <div class="big">${money(expTotal)}</div></div></div><div class="fade">`;
-  if (editable) {
-    h += `<div class="card form"><input id="exTitle" placeholder="На что потратили (например: хлеб)" maxlength="60" autocomplete="off">
-      <input id="exSum" inputmode="numeric" placeholder="Сумма, сум" autocomplete="off">
-      <button class="btn" data-add-exp="1">Добавить расход</button></div>`;
-  }
-  if (!expenses.length) {
-    h += '<div class="empty">Расходов за этот день нет</div>';
-  } else {
-    h += '<div class="card sec" style="padding:4px 0">';
-    [...expenses].reverse().forEach(e => {
-      const can = editable && (me.role === 'owner' || e.by.id === me.id);
-      h += `<div class="exp"><div class="lb">${esc(e.title)}<small>${esc(e.by.name)} · ${hm(e.at)}</small></div>
-        <div class="am">${money(e.amount)}</div>${can ? `<button class="x" data-del-exp="${e.id}">✕</button>` : ''}</div>`;
-    });
-    h += '</div>';
-    h += `<div class="card" style="display:flex;justify-content:space-between;align-items:center"><b>Итого вычесть из кассы</b><span class="sum" style="font-size:18px">${money(expTotal)}</span></div>`;
-  }
-  return h + '</div>';
-}
+function reportView(){
+var h='<div class="top"><div><div class="h1">Отчёт</div><div class="date">Все смены</div></div>'+chipHtml()+'</div>';
+var ids=Object.keys(runs).sort().reverse();
+h+='<div class="sec"><span>Сегодня</span></div>';
+["open","close"].forEach(function(k){var run=runs[rid(k,today())],p=pctOf(run,k);
+h+='<button class="card row" data-act="rep" data-id="'+rid(k,today())+'" '+(run?"":"disabled")+'>'+ring(p,56,7)+'<div class="t"><b>'+CL[k].emoji+" "+CL[k].short+'</b><div class="mini">'+(run?esc(run.startedBy)+" · с "+fmtT(run.startedAt):"Не начато")+"</div></div></button>"});
+h+='<div class="sec"><span>История</span></div>';
+var past=ids.filter(function(id){return runs[id].date!=today()});
+if(!past.length)h+='<div class="empty">Прошлых смен пока нет</div>';
+past.forEach(function(id){var run=runs[id],k=run.kind;
+h+='<button class="card row" data-act="rep" data-id="'+id+'">'+ring(pctOf(run,k),56,7)+'<div class="t"><b>'+CL[k].emoji+" "+CL[k].short+" · "+fmtD(run.date)+'</b><div class="mini">'+esc(run.startedBy)+"</div></div></button>"});
+return h}
 
-function renderHome() {
-  const { me, today, date, history } = S.data, owner = me.role === 'owner';
-  let h = `<div class="fade"><div class="top"><div>
-    <h1>${owner ? 'Панель владельца' : 'Привет, ' + esc(me.name.split(' ')[0]) + ' 👋'}</h1>
-    <div class="sub">${owner ? 'Контроль открытия и закрытия' : 'Сегодня, ' + fmtDate(today) + ', ' + dow(today)}</div>
-    ${owner ? '<span class="badge">Владелец</span>' : ''}</div>
-    <div class="avatar">${esc(me.name.trim()[0].toUpperCase())}</div></div>`;
-  if (owner) {
-    h += `<div class="datenav"><button data-nav="-1">‹</button>
-      <div class="d">${fmtDate(date)}<small>${date === today ? 'сегодня' : dow(date)}</small></div>
-      <button data-nav="1" ${date >= today ? 'disabled' : ''}>›</button></div>`;
-  }
-  h += shiftCard('open') + shiftCard('close') + expCard() + schedCard();
-  if (!owner) {
-    h += `<div class="card row2" data-remind="1"><div><b>🔔 Напоминания</b><small>${me.remind ? 'Бот напомнит, если смена не завершена' : 'Выключены — например, у вас выходной'}</small></div>
-      <div class="sw ${me.remind ? 'on' : ''}"><i></i></div></div>`;
-  } else {
-    h += `<div class="card row2" data-test="1"><div><b>🔔 Проверить уведомления</b><small>Бот пришлёт вам тестовое сообщение</small></div><span style="font-size:20px">›</span></div>`;
-  }
-  if (owner && history) {
-    h += '<h2>Последние 7 дней</h2>';
-    history.forEach(x => {
-      h += `<div class="card hist" data-date="${x.date}"><div class="d">${fmtDate(x.date)} <span style="color:var(--muted);font-weight:500">· ${dow(x.date)}</span></div>
-        <span class="pill" style="color:${col(x.open)}">🌅 ${x.open}%</span><span class="pill" style="color:${col(x.close)}">🌙 ${x.close}%</span>${x.exp ? `<span class="pill">💸 ${money(x.exp)}</span>` : ''}</div>`;
-    });
-  }
-  if (!inTg) {
-    h += `<div class="demo">Демо-режим. Войти как:<div class="chips">` +
-      DEMO_USERS.map(u => `<button class="chip ${u.id === me.id ? 'on' : ''}" data-user="${u.id}">${u.name}</button>`).join('') +
-      `</div><div style="margin-top:10px"><button class="chip" data-reset="1">Сбросить демо-данные</button></div></div>`;
-  }
-  return h + '</div>';
-}
+function render(){
+var y=window.scrollY,h="";
+if(tab=="sch"){h=schedView()}
+else if(tab=="rep"&&me.owner){h=view=="detail"&&runs[repId]?checklistView(runs[repId].kind,runs[repId],true,"repback"):reportView()}
+else{h=view=="run"?checklistView(curKind,runs[rid(curKind,today())],false,"back"):homeView()}
+$("app").innerHTML=h;
+var tb=[["shift","✅ Смена"],["sch","🗓 График"]];if(me.owner)tb.push(["rep","📊 Отчёт"]);
+$("tabs").innerHTML='<div class="tabs">'+tb.map(function(x){return '<button data-act="tab" data-t="'+x[0]+'" class="'+(tab==x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>';
+window.scrollTo(0,y)}
 
-function renderList() {
-  const { me, today, date } = S.data, t = S.type, sh = S.data.shifts[t], p = pctOf(sh, t);
-  const editable = me.role !== 'owner' && date === today;
-  let h = `<div class="head"><div class="row"><button class="back" data-back="1">←</button>
-    <div class="tt"><b>${CL[t].title}</b><span>${sh && sh.startedBy ? esc(sh.startedBy.name) + ' · ' + fmtDate(date) : fmtDate(date) + ' · ещё не начато'}</span></div>
-    <div class="big" style="color:${col(p)}">${p}%</div></div>
-    <div class="bar"><i style="width:${p}%;background:${col(p)}"></i></div></div><div class="fade">`;
-  if (me.role === 'owner') h += `<div class="legend"><span>✅ выполнено</span><span>⭕ не сделано</span></div>`;
-  if (t === 'close') h += `<div class="card banner" data-open="exp"><span>💸 Расходы за день: <b>${money(S.data.expTotal)}</b><br><span style="color:var(--muted);font-size:12.5px">Учтите при подсчёте кассы</span></span><span style="font-size:20px">›</span></div>`;
-  CL[t].sections.forEach((s, si) => {
-    const c = s.items.filter((_, ii) => sh && sh.items[`${t}.${si}.${ii}`]).length;
-    h += `<div class="card sec"><div class="sh"><span>${s.icon} ${s.title}</span><span class="c">${c}/${s.items.length}</span></div>`;
-    s.items.forEach((label, ii) => {
-      const id = `${t}.${si}.${ii}`, it = sh && sh.items[id];
-      const miss = !it && me.role === 'owner' && sh && sh.startedBy;
-      h += `<div class="item ${it ? 'done' : ''} ${miss ? 'miss' : ''} ${editable ? '' : 'ro'}" ${editable ? `data-item="${id}"` : ''}>
-        <div class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <div class="lb">${esc(label)}</div>${it ? `<div class="who">${esc(it.by.name)}<br>${hm(it.at)}</div>` : ''}</div>`;
-    });
-    h += '</div>';
-  });
-  return h + '</div>';
-}
+function askName(){
+$("modal").innerHTML='<div class="modal"><div class="card"><div class="h1" style="font-size:20px">Как вас зовут?</div><div class="mini" style="margin-top:6px">Имя увидит владелец в отчёте</div><input id="nm" maxlength="30" placeholder="Например, Дамир" value="'+esc(me.name)+'">'+(me.registered?"":'<input id="cd" placeholder="Код доступа от руководителя">')+'<div id="er" class="mini" style="color:var(--bad)"></div><button class="btn" data-act="savename">Продолжить</button></div></div>';
+setTimeout(function(){var e=$("nm");if(e)e.focus()},50)}
 
-/* ---------- Действия ---------- */
-function toast(m) { const el = document.getElementById('toast'); el.textContent = m; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); }
-function haptic(k) { try { tg.HapticFeedback.impactOccurred(k || 'light'); } catch (e) {} }
-function confetti() {
-  try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {}
-  const em = ['🎉', '✨', '🍋', '🌿', '⭐', '🍹'];
-  for (let i = 0; i < 28; i++) {
-    const el = document.createElement('div'); el.className = 'conf'; el.textContent = em[i % em.length];
-    el.style.left = (Math.random() * 100) + 'vw'; el.style.top = '-30px';
-    el.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
-    el.style.animationDelay = (Math.random() * .4) + 's';
-    document.body.appendChild(el); setTimeout(() => el.remove(), 2400);
-  }
-}
-async function toggle(id) {
-  const t = S.type, d = S.data, me = d.me;
-  let sh = d.shifts[t];
-  if (!sh) sh = d.shifts[t] = { date: d.date, type: t, startedBy: null, startedAt: null, items: {} };
-  const it = sh.items[id], before = pctOf(sh, t);
-  if (it) {
-    if (it.by.id !== me.id) { toast('Отметил другой сотрудник — снять нельзя'); return; }
-    delete sh.items[id];
-  } else {
-    sh.items[id] = { by: { id: me.id, name: me.name }, at: Date.now() };
-    if (!sh.startedBy) { sh.startedBy = { id: me.id, name: me.name }; sh.startedAt = Date.now(); }
-  }
-  haptic();
-  const now = !it;
-  render();
-  if (now && before < 100 && pctOf(sh, t) === 100) { confetti(); toast('Готово! 100% 🎉'); }
-  S.busy++;
-  try { await api.toggle(t, id, now); } catch (e) { toast('Нет связи, попробуйте ещё раз'); }
-  S.busy--;
-  refresh(true);
-}
+function saveName(){var v=($("nm").value||"").trim().slice(0,30),c=$("cd")?$("cd").value.trim():"";if(!v)return;
+api("register",{name:v,code:c}).then(function(r){if(r&&r.ok){me.name=v;me.registered=true;$("modal").innerHTML="";load()}else{$("er").textContent=(r&&r.error)||"Ошибка"}})}
 
-$app.addEventListener('click', e => {
-  const el = e.target.closest('[data-open],[data-item],[data-back],[data-nav],[data-date],[data-user],[data-reset],[data-add-exp],[data-del-exp],[data-remind],[data-test],[data-wk],[data-st-tog],[data-st-flag],[data-st-del],[data-st-add],[data-st-gen],[data-st-day]');
-  if (!el) return;
-  if (el.dataset.open === 'exp') { S.view = 'exp'; window.scrollTo(0, 0); render(); }
-  else if (el.dataset.addExp) addExpense();
-  else if (el.dataset.delExp) delExpense(el.dataset.delExp);
-  else if (el.dataset.remind) toggleRemind();
-  else if (el.dataset.test) testNotify();
-  else if (el.dataset.open === 'sched') { S.view = 'sched'; S.week = null; window.scrollTo(0, 0); render(); }
-  else if (el.dataset.wk) { S.week = shiftDate(S.week || mondayOf(S.data.today), 7 * +el.dataset.wk); render(); }
-  else if (el.dataset.stTog) { const [d, id, off] = el.dataset.stTog.split('|'); toggleOff(d, id, off === '1'); }
-  else if (el.dataset.stFlag) { const [id, key] = el.dataset.stFlag.split('|'); const s = S.data.schedule.staff.find(x => x.id === id); if (s) schedCall('staff', { op: 'update', id, [key]: !s[key] }); }
-  else if (el.dataset.stDel) { const s = S.data.schedule.staff.find(x => x.id === el.dataset.stDel); askConfirm('Удалить «' + (s ? s.name : '') + '» из графика? Его выходные тоже удалятся.', () => schedCall('staff', { op: 'delete', id: el.dataset.stDel })); }
-  else if (el.dataset.stDay) {
-    const i = +el.dataset.stDay, cur = S.data.schedule.days || [4, 5, 6];
-    const next = cur.includes(i) ? cur.filter(x => x !== i) : [...cur, i].sort();
-    if (!next.length) { toast('Нужен хотя бы один день'); return; }
-    S.data.schedule.days = next; render(); schedCall('days', { days: next });
-  }
-  else if (el.dataset.stAdd) addStaff();
-  else if (el.dataset.stGen) askConfirm('Составить график на 8 недель вперёд? Выходные на эти недели будут заменены.', () => schedCall('generate', { weeks: 8 }, 'График составлен ✓'));
-  else if (el.dataset.open) { S.type = el.dataset.open; S.view = 'list'; window.scrollTo(0, 0); render(); }
-  else if (el.dataset.item) toggle(el.dataset.item);
-  else if (el.dataset.back) { S.view = 'home'; render(); }
-  else if (el.dataset.nav) { S.date = shiftDate(S.data.date, +el.dataset.nav); refresh(true); }
-  else if (el.dataset.date) { S.date = el.dataset.date; refresh(true); window.scrollTo(0, 0); }
-  else if (el.dataset.user) { localStorage.setItem('demo_user', el.dataset.user); S.view = 'home'; S.date = null; refresh(true); }
-  else if (el.dataset.reset) { localStorage.removeItem('demo_db_v2'); S.date = null; refresh(true); toast('Демо-данные сброшены'); }
-});
-if (tg && tg.BackButton) { try { tg.BackButton.onClick(() => { S.view = 'home'; render(); }); } catch (e) {} }
+function toggle(i){
+if(!me.name){askName();return}
+var k=curKind,id=rid(k,today()),run=runs[id],cur=run&&run.checks&&run.checks[i]&&run.checks[i].on;
+var e=cur?{on:false}:{on:true,by:me.name,at:new Date().toISOString()};
+try{if(navigator.vibrate)navigator.vibrate(12)}catch(x){}
+var isNew=!run;
+if(isNew)run=runs[id]={date:today(),kind:k,startedBy:me.name,startedAt:new Date().toISOString(),checks:{}};
+run.checks=run.checks||{};run.checks[i]=e;render();
+api("toggle",{kind:k,idx:i,on:!cur}).then(function(r){if(r&&r.runs){runs=r.runs;render()}})}
 
-async function addExpense() {
-  const title = document.getElementById('exTitle').value.trim();
-  const amount = parseInt(document.getElementById('exSum').value.replace(/\D/g, ''), 10);
-  if (!title) { toast('Напишите, на что потратили'); return; }
-  if (!amount) { toast('Введите сумму'); return; }
-  S.busy++;
-  try { await api.expenseAdd(title, amount); haptic('medium'); toast('Расход добавлен ✓'); }
-  catch (e) { toast('Нет связи, попробуйте ещё раз'); S.busy--; return; }
-  S.busy--;
-  refresh(true);
-}
-function delExpense(id) {
-  const go = async ok => {
-    if (!ok) return;
-    S.busy++;
-    try { await api.expenseDel(id); } catch (e) { toast('Нет связи, попробуйте ещё раз'); }
-    S.busy--;
-    refresh(true);
-  };
-  if (tg && tg.showConfirm && inTg) tg.showConfirm('Удалить этот расход?', go); else go(confirm('Удалить этот расход?'));
-}
-async function toggleRemind() {
-  const on = !S.data.me.remind;
-  S.data.me.remind = on; render();
-  try { await api.remind(on); toast(on ? 'Напоминания включены' : 'Напоминания выключены'); } catch (e) { toast('Нет связи'); }
-  refresh(true);
-}
-async function testNotify() {
-  if (!inTg) { toast('В демо-режиме уведомления не отправляются'); return; }
-  try {
-    const r = await api.testNotify();
-    toast(r.ok ? 'Отправлено — проверьте чат с ботом' : 'Не получилось. Нажмите Start в чате с ботом');
-  } catch (e) { toast('Нет связи'); }
-}
-function askConfirm(msg, go) {
-  if (tg && tg.showConfirm && inTg) tg.showConfirm(msg, ok => { if (ok) go(); }); else if (confirm(msg)) go();
-}
-async function schedCall(path, body, okMsg) {
-  if (!inTg) { toast('В демо-режиме график недоступен'); return; }
-  S.busy++;
-  try { await api.sched(path, body); if (okMsg) toast(okMsg); }
-  catch (e) { toast('Не удалось сохранить, попробуйте ещё раз'); }
-  S.busy--;
-  refresh(true);
-}
-function toggleOff(d, id, off) {
-  const offs = S.data.schedule.offs;
-  const list = (offs[d] || []).filter(x => x !== id);
-  if (off) list.push(id);
-  if (list.length) offs[d] = list; else delete offs[d];
-  render(); haptic();
-  const wd = dowIdx(d);
-  if (off && !(S.data.schedule.days || [4, 5, 6]).includes((wd + 6) % 7)) toast('Это пиковый день: лучше, чтобы работали все');
-  schedCall('toggle', { date: d, staffId: id, off });
-}
-function addStaff() {
-  const sel = document.getElementById('stUser'), inp = document.getElementById('stName');
-  const tgId = sel ? sel.value : '', name = (inp.value.trim() || (sel && sel.selectedOptions[0] && tgId ? sel.selectedOptions[0].textContent : '')).trim();
-  if (!name) { toast('Напишите имя или выберите из списка'); return; }
-  schedCall('staff', { op: 'add', name, tg: tgId || null, biweekly: false, church: false }, 'Сотрудник добавлен ✓');
-}
-// сумма с пробелами между разрядами и Enter для быстрой отправки
-$app.addEventListener('toggle', e => { if (e.target.id === 'stDet') S.stOpen = e.target.open; }, true);
-$app.addEventListener('change', e => {
-  if (e.target.id === 'stUser') {
-    const o = e.target.selectedOptions[0], inp = document.getElementById('stName');
-    if (e.target.value && inp && !inp.value.trim()) inp.value = o.textContent;
-  }
-});
-$app.addEventListener('input', e => {
-  if (e.target.id === 'exSum') {
-    const d = e.target.value.replace(/\D/g, '').slice(0, 11);
-    e.target.value = d ? Number(d).toLocaleString('ru-RU').replace(/[  ]/g, ' ') : '';
-  }
-});
-$app.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.id === 'exTitle') document.getElementById('exSum').focus();
-  else if (e.key === 'Enter' && e.target.id === 'exSum') addExpense();
-});
+var DN=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+function dow(d){return(new Date(d+"T12:00:00Z").getUTCDay()+6)%7}
+function addD(d,n){var x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+function monday(d){return addD(d,-dow(d))}
+function weekIdx(d){return Math.floor(Date.parse(monday(d)+"T00:00:00Z")/6048e5)}
+function norm(s){return String(s||"").trim().toLowerCase()}
+function offOn(d){return sched.off[d]||[]}
+function fmtDW(d){return DN[dow(d)]+", "+fmtD(d)}
+function isChurch(n){return sched.staff.some(function(s){return s.church&&norm(s.name)==norm(n)})}
+function saveSched(){var cut=addD(today(),-60);for(var d in sched.off)if(d<cut)delete sched.off[d];
+api("sched",{sched:sched})}
+function schedView(){
+var t=today(),mn=norm(me.name),n=sched.staff.length;
+var h='<div class="top"><div><div class="h1">График</div><div class="date">Выходные на 3 недели</div></div>'+chipHtml()+'</div>';
+var mine=[];for(var i=0;i<28;i++){var d=addD(t,i);if(mn&&offOn(d).some(function(x){return norm(x)==mn}))mine.push(d)}
+if(mine.length||!me.owner)h+='<div class="card hero"><div><div class="eyebrow">Ваш выходной</div><div class="who">'+(mine.length?"<b>"+fmtDW(mine[0])+"</b>":"Пока не назначен")+'</div><div class="sub">'+(mine.length>1?"Дальше: "+mine.slice(1,3).map(fmtDW).join(", "):"")+'</div></div><div style="font-size:40px">🌴</div></div>';
+if(me.owner)h+='<div class="bar2"><button data-act="stf">👥 Сотрудники</button><button data-act="gen">✨ Заполнить по правилам</button></div><div class="mini" style="margin-bottom:12px">Нажмите на день, чтобы назначить выходных. Пн–Чт — пик, нужны все.</div>';
+if(!n){return h+'<div class="empty">'+(me.owner?"Добавьте сотрудников, чтобы составить график":"График ещё не заполнен")+'</div>'}
+for(i=0;i<21;i++){var d=addD(t,i),o=offOn(d),pk=dow(d)<4,w=dow(d)==6&&o.filter(isChurch).length>1,tg=me.owner?'button data-act="sday" data-d="'+d+'"':"div";
+if(i==0||dow(d)==0)h+='<div class="sec"><span>Неделя с '+fmtD(monday(d))+'</span></div>';
+h+='<'+tg+' class="card row dayrow'+(pk?" peak":"")+'"><div class="dd"><b>'+DN[dow(d)]+'</b><span>'+fmtD(d)+'</span></div><div class="t">'+(o.length?o.map(function(x){return'<span class="nm'+(norm(x)==mn?" me":"")+'">'+esc(x)+"</span>"}).join(""):'<span class="mini">Все на смене</span>')+'</div><span class="pill'+((pk&&o.length)||w?" bad":"")+'">'+((pk&&o.length)||w?"⚠ ":"")+(n-o.length)+' на смене</span></'+tg.split(" ")[0]+'>'}
+return h}
+function dayModal(d){var o=offOn(d).map(norm);
+var h='<div class="modal"><div class="card"><div class="h1" style="font-size:20px">'+fmtDW(d)+'</div><div class="mini" style="margin:6px 0 12px">'+(dow(d)<4?"Пиковый день: нужны все на смене":"Кто в выходной?")+'</div>';
+sched.staff.forEach(function(s){h+='<button class="chipx'+(o.indexOf(norm(s.name))>=0?" on":"")+'" data-act="ctog">'+esc(s.name)+'</button>'});
+$("modal").innerHTML=h+'<button class="btn" style="margin-top:8px" data-act="dsave" data-d="'+d+'">Сохранить</button><button class="ghost" data-act="mclose">Отмена</button></div></div>'}
+function staffModal(){var h='<div class="modal"><div class="card" style="max-height:85vh;overflow:auto"><div class="h1" style="font-size:20px">Сотрудники</div><div class="mini" style="margin:4px 0 10px">Имя должно совпадать с тем, что сотрудник вводит при входе. ⛪ — выходной по воскресеньям (двое чередуются).</div>';
+sched.staff.forEach(function(s,i){h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><b class="t">'+esc(s.name)+'</b><button class="pill btn2" data-act="stfrate" data-n="'+i+'">'+(s.rate=="biweek"?"1 вых. / 2 нед.":"1 вых. / нед.")+'</button><button class="pill btn2'+(s.church?" ok":"")+'" data-act="stfch" data-n="'+i+'">⛪ Вс</button><button class="pill bad btn2" data-act="stfdel" data-n="'+i+'">✕</button></div>'});
+$("modal").innerHTML=h+'<input id="sn" maxlength="30" placeholder="Имя нового сотрудника"><button class="btn" data-act="stfadd">Добавить</button><button class="ghost" data-act="mclose">Готово</button></div></div>'}
+function genModal(){$("modal").innerHTML='<div class="modal"><div class="card"><div class="h1" style="font-size:20px">Заполнить график?</div><div class="mini" style="margin:8px 0 14px;line-height:1.5">'+(sched.staff.length?"Выходные на 4 недели вперёд: только Пт, Сб, Вс; Пн–Чт все на смене; церковные чередуются по воскресеньям. Уже назначенные выходные с сегодняшнего дня будут заменены.":"Сначала добавьте сотрудников.")+'</div>'+(sched.staff.length?'<button class="btn" data-act="gendo">Заполнить</button>':"")+'<button class="ghost" data-act="mclose">Отмена</button></div></div>'}
+function gen(){var st=sched.staff,t=today(),bi=0,info=st.map(function(s){var o={s:s};if(s.rate=="biweek")o.bi=bi++;return o}),church=info.filter(function(x){return x.s.church});
+for(var w=0;w<4;w++){var mon=addD(monday(t),7*w),wi=weekIdx(mon),cn=[0,0,0],offs={};
+var who=info.filter(function(x){return x.s.rate!="biweek"||((wi+x.bi)%2==0)});
+var pick=null;if(church.length){pick=church[wi%church.length];if(who.indexOf(pick)<0)pick=church.filter(function(x){return who.indexOf(x)>=0})[0]||null}
+who.sort(function(a,b){return(b===pick)-(a===pick)});
+who.forEach(function(x){var al=x.s.church?(x===pick?[2]:[0,1]):[0,1,2],b=al[0];al.forEach(function(a){if(cn[a]<cn[b])b=a});cn[b]++;var d=addD(mon,4+b);(offs[d]=offs[d]||[]).push(x.s.name)});
+for(var j=0;j<7;j++){var d=addD(mon,j);if(d>=t)delete sched.off[d]}
+for(var d in offs)if(d>=t)sched.off[d]=offs[d]}}
+document.addEventListener("click",function(ev){
+var t=ev.target.closest("[data-act]");if(!t||t.disabled)return;var a=t.dataset.act;
+if(a=="go"){curKind=t.dataset.k;view="run";render();window.scrollTo(0,0)}
+else if(a=="back"){view="home";render();window.scrollTo(0,0)}
+else if(a=="tg")toggle(+t.dataset.i);
+else if(a=="rename")askName();
+else if(a=="savename")saveName();
+else if(a=="tab"){tab=t.dataset.t;view=tab=="rep"?"report":"home";render();window.scrollTo(0,0)}
+else if(a=="rep"){repId=t.dataset.id;view="detail";render();window.scrollTo(0,0)}
+else if(a=="repback"){view="report";render();window.scrollTo(0,0)}
+else if(a=="sday")dayModal(t.dataset.d);
+else if(a=="ctog")t.classList.toggle("on");
+else if(a=="dsave"){var nm=[].map.call(document.querySelectorAll(".chipx.on"),function(e){return e.textContent}),dd=t.dataset.d;if(nm.length)sched.off[dd]=nm;else delete sched.off[dd];saveSched();$("modal").innerHTML="";render()}
+else if(a=="mclose"){$("modal").innerHTML="";render()}
+else if(a=="stf")staffModal();
+else if(a=="stfrate"){var s1=sched.staff[+t.dataset.n];s1.rate=s1.rate=="biweek"?"week":"biweek";saveSched();staffModal()}
+else if(a=="stfch"){var s2=sched.staff[+t.dataset.n];s2.church=!s2.church;saveSched();staffModal()}
+else if(a=="stfdel"){sched.staff.splice(+t.dataset.n,1);saveSched();staffModal()}
+else if(a=="stfadd"){var v=($("sn").value||"").trim().slice(0,30);if(v){sched.staff.push({name:v,rate:"week",church:false});saveSched()}staffModal()}
+else if(a=="gen")genModal();
+else if(a=="gendo"){gen();saveSched();$("modal").innerHTML="";render()}});
 
-refresh(true);
-setInterval(() => refresh(false), 8000);
+var TG=window.Telegram&&Telegram.WebApp;if(TG){TG.ready();TG.expand()}
+function api(p,b){return fetch("/api/"+p,{method:b?"POST":"GET",headers:{"Content-Type":"application/json","X-Init-Data":TG?TG.initData:""},body:b?JSON.stringify(b):undefined}).then(function(r){return r.json()}).catch(function(){conn="error";return null})}
+function load(){return api("state").then(function(r){if(!r)return;
+if(r.error){conn="error";$("app").innerHTML='<div class="empty">Откройте приложение через бота в Telegram</div>';return}
+me.id=r.me.id;me.owner=r.me.owner;me.registered=r.me.registered;me.name=r.me.name||"";runs=r.runs;sched=r.sched;conn="live";render();
+if(!me.registered&&!$("nm"))askName()})}
+render();load();
+setInterval(function(){if(!$("modal").innerHTML)load()},6000);
 </script>
 </body>
 </html>
